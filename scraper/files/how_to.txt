@@ -1,0 +1,21 @@
+Three modes of operation:
+
+Scrape match results listing — pulls the summary cards (teams, scores, event, timestamp) from vlr.gg's results page:
+
+bash ->  python valorant_scraper.py results --pages 3 -o matches.csv
+
+Scrape a single match in detail — gets per-map scores and full player stat lines (ACS, K/D/A, KAST, ADR, HS%, first kills/deaths):
+
+bash ->  python valorant_scraper.py match --id 398547 -o match_detail.json
+
+Scrape results + full details for every match — the --detailed flag follows each result link and pulls the full box score, then flattens everything into a per-player-per-map CSV:
+
+bash ->  python valorant_scraper.py results --pages 5 --detailed -o full_data.csv
+
+
+Key design choices:
+
+Polite rate limiting (1.5–3s random delay between requests) plus exponential backoff on failures, so you won't get IP-blocked.
+Structured dataclasses (MatchSummary, MatchDetail, PlayerStat, MapResult) so the data is clean and typed from the start.
+Exports to either CSV or JSON depending on the file extension you pass.
+The --detailed CSV flattens everything into one row per player per map — ready to drop straight into pandas or a notebook for analysis.
